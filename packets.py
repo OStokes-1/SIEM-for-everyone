@@ -1,6 +1,24 @@
+import sqlite3
+
 from scapy.all import sniff
 
 captures = ""
+db = sqlite3.connect("packets.db")
+db.execute("""
+CREATE TABLE IF NOT EXISTS packets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    id TEXT,
+    src TEXT,
+    dst TEXT,
+    proto TEXT,
+    sport INTEGER,
+    dport INTEGER
+    size INTEGER
+)
+""")
+db.commit()
+
 # Scapy will call this once per packet
 def handle_packet(pkt):
     global captures
