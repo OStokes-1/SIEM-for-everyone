@@ -1,10 +1,11 @@
 import sqlite3
 
-from scapy.all import sniff
+from scapy.all import sniff, IP, TCP, UDP, ICMP
 
 # create a SQLite database to store packet information
 
 db = sqlite3.connect("packets.db")
+
 db.execute("""
 CREATE TABLE IF NOT EXISTS packets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -13,7 +14,7 @@ CREATE TABLE IF NOT EXISTS packets (
     dst TEXT,
     proto TEXT,
     sport INTEGER,
-    dport INTEGER
+    dport INTEGER,
     size INTEGER
 )
 """)
@@ -21,11 +22,8 @@ db.commit()
 
 # Scapy will call this once per packet
 def handle_packet(pkt):
-    global captures
     # Extract packet information
     pkt_id = str(pkt.summary())
-    if not pkt.haslayer(IP):
-        return  # Skip packets that do not have an IP layer
     # Extract source and destination IP addresses, protocol, and ports if available
     if pkt.haslayer(1):
         src = pkt[0][1].src
@@ -44,7 +42,7 @@ def handle_packet(pkt):
         src = dst = proto = sport = dport = None
         size = len(pkt)
     # Insert packet information into the database
-    #use plaaceholders to prevent SQL injection
+    #use placeholders to prevent SQL injection
     db.execute("INSERT INTO packets (id, src, dst, proto, sport, dport, size) VALUES (?, ?, ?, ?, ?, ?, ?)",
                (pkt_id, src, dst, proto, sport, dport, size))
     db.commit()
