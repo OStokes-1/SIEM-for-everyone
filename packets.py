@@ -44,7 +44,7 @@ def handle_packet(pkt):
     # Insert packet information into the database
     #use placeholders to prevent SQL injection
     db.execute("INSERT INTO packets (id, src, dst, proto, sport, dport, size) VALUES (?, ?, ?, ?, ?, ?, ?)",
-               (pkt_id, src, dst, proto, sport, dport, size))
+               (id, src, dst, proto, sport, dport, size))
     db.commit()
 
 # prn = which function to run on each packet
