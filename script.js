@@ -1,7 +1,10 @@
 async function updateTable() {
+    // Fetch the data from the JSON file
     const response = await fetch('data.json');
     const data = await response.json();
-    const tableBody = document.getElementById('row-count').textContent = data.row-count;
+    // Update the table body with the new data
+    const tableBody = document.getElementById('row-count').textContent = data.count; // Update the row count in the header
+    // build one row for each packet in the data
     const rowCount = document.getElementById('table-body').innerHTML = data.packets.map(packet => `
         <tr>
             <td>${packet.time}</td>
