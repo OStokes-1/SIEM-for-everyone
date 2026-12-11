@@ -25,7 +25,7 @@ def handle_packet(pkt):
     # Extract packet information
     pkt_id = str(pkt.summary())
     # Extract source and destination IP addresses, protocol, and ports if available
-    if pkt.haslayer(1):
+    if pkt.haslayer(IP) or pkt.haslayer(TCP) or pkt.haslayer(UDP) or pkt.haslayer(ICMP):
         src = pkt[0][1].src
         dst = pkt[0][1].dst
         proto = pkt[0][1].name
