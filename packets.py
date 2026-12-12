@@ -23,28 +23,31 @@ db.commit()
 # Scapy will call this once per packet
 def handle_packet(pkt):
     # Extract packet information
-    pkt_id = str(pkt.summary())
-    # Extract source and destination IP addresses, protocol, and ports if available
-    if pkt.haslayer(IP) or pkt.haslayer(TCP) or pkt.haslayer(UDP) or pkt.haslayer(ICMP):
-        src = pkt[0][1].src
-        dst = pkt[0][1].dst
-        proto = pkt[0][1].name
-        size = len(pkt)
-        if hasattr(pkt[0][1], 'sport'):
-            sport = pkt[0][1].sport
-        else:
-            sport = None
-        if hasattr(pkt[0][1], 'dport'):
-            dport = pkt[0][1].dport
-        else:
-            dport = None
+    if not pkt.haslayer(IP):
+        return  # Ignore non-IP packets
+    src_ip = pkt[IP].src
+    dst_ip = pkt[IP].dst
+    size = len(pkt)
+    if pkt.haslayer(TCP):
+        proto = "TCP"
+        sport = pkt[TCP].sport
+        dport = pkt[TCP].dport
+    elif pkt.haslayer(UDP):
+        proto = "UDP"
+        sport = pkt[UDP].sport
+        dport = pkt[UDP].dport
+    elif pkt.haslayer(ICMP):
+        proto = "ICMP"
+        sport = None
+        dport = None
     else:
-        src = dst = proto = sport = dport = None
-        size = len(pkt)
+        proto = "Other"
+        sport = None
+        dport = None
     # Insert packet information into the database
     #use placeholders to prevent SQL injection
     db.execute("INSERT INTO packets ( src, dst, proto, sport, dport, size) VALUES (?, ?, ?, ?, ?, ?)",
-               (src, dst, proto, sport, dport, size))
+               (src_ip, dst_ip, proto, sport, dport, size))
     db.commit()
 
 # prn = which function to run on each packet
