@@ -7,10 +7,10 @@ async function updateTable() {
     // build one row for each packet in the data
     const rowCount = document.getElementById('table-body').innerHTML = data.packets.map(packet => `
         <tr>
-            <td>${packet.time}</td>
-            <td>${packet.source}</td>
-            <td>${packet.destination}</td>
-            <td>${packet.protocol}</td>
+            <td>${packet.timestamp}</td>
+            <td>${packet.src}</td>
+            <td>${packet.dst}</td>
+            <td>${packet.proto}</td>
             <td>${packet.size}</td>
         </tr>
     `).join('');
