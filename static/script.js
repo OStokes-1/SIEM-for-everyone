@@ -1,6 +1,6 @@
 async function updateTable() {
     // Fetch the data from the JSON file
-    const response = await fetch('data.json');
+    const response = await fetch('/api/packets');
     const data = await response.json();
     // Update the table body with the new data
     const tableBody = document.getElementById('row-count').textContent = data.count; // Update the row count in the header
